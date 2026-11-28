@@ -23,8 +23,8 @@ the end.
 1. In VS Code: **File → Open Folder** and choose `visdrone-yolo26`.
 2. Click the **Source Control** icon in the left bar (the branching symbol).
 3. Click **Publish to GitHub**. Sign in when VS Code asks.
-4. Choose **Publish to GitHub private repository** and keep the name
-   `visdrone-yolo26`.
+4. Choose **Publish to GitHub private repository** and set the name to
+   `CMPE401-IDP1-visdrone`.
 
 VS Code creates the repository, makes the first commit and uploads it. The
 `.gitignore` file already keeps model weights, datasets and course documents
