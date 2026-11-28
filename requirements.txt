@@ -1,0 +1,8 @@
+# Training and evaluation (Colab already provides PyTorch with CUDA).
+ultralytics==8.4.210
+faster-coco-eval>=1.6.7
+
+# Analysis scripts (plots and tables). These three are enough on a laptop.
+pandas>=2.0
+matplotlib>=3.8
+pyyaml>=6.0

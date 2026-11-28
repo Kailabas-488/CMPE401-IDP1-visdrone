@@ -1,0 +1,17 @@
+# Part III, dataset size: a random quarter of the training images, matched steps.
+part: "III"
+group: data_size
+title: "Data size: 25% of training images, matched steps"
+model: yolo26s.pt
+compare_to: p1_baseline
+data_fraction: 0.25
+changed: "training images 6,471 -> 1,618 (random, seed 0); epochs, warm-up and mosaic-off window x4 to keep optimizer steps equal"
+hypothesis: >
+  A third point on the data-size curve. If mAP keeps climbing from 25% to 50% to
+  100% without flattening, the full dataset is still too small for this model
+  and more data (or stronger augmentation) would help.
+overrides:
+  epochs: 400
+  patience: 400
+  close_mosaic: 40
+  warmup_epochs: 12.0

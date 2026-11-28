@@ -1,0 +1,14 @@
+# Part IV candidate: re-weight the classification loss by inverse class frequency.
+part: "IV"
+group: improvement
+title: "Improvement: class-frequency loss weighting"
+model: yolo26s.pt
+compare_to: p1_baseline
+changed: "cls_pw 0.0 -> 0.5 (class weights = inverse frequency ^ 0.5)"
+hypothesis: >
+  VisDrone is heavily imbalanced: cars and pedestrians dominate, while
+  awning-tricycle, tricycle and bus are rare. Weighting rare classes more in the
+  classification loss should lift their AP, possibly at a small cost to the
+  common classes.
+overrides:
+  cls_pw: 0.5

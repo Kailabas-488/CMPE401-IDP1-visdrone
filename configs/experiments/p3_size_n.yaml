@@ -1,0 +1,12 @@
+# Part III, model capacity: smaller model, everything else as the baseline.
+part: "III"
+group: capacity
+title: "Capacity: YOLO26n at 640 px"
+model: yolo26n.pt
+compare_to: p1_baseline
+changed: "model size s -> n (9.5M -> 2.4M parameters)"
+hypothesis: >
+  A quarter of the parameters lowers capacity. If the baseline is limited by
+  capacity (underfitting), both training and validation loss should end higher
+  and mAP should drop, most of all on small classes.
+overrides: {}

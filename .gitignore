@@ -1,0 +1,25 @@
+# Model weights and full run folders live on Google Drive, not in git.
+*.pt
+*.pth
+*.onnx
+runs/
+storage/
+datasets/
+
+# Course material that is not mine to publish.
+*.pdf
+*.docx
+
+# Python and editor clutter.
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+.venv/
+venv/
+*.zip
+
+# Local assistant context (not part of the portfolio repo).
+CLAUDE.md
+.claude/

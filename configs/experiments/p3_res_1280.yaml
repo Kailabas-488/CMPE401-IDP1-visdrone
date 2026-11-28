@@ -1,0 +1,17 @@
+# Part III, input resolution: 1280 px, everything else as the baseline.
+# Needs about 4x the GPU memory and time of the baseline. Keep the baseline's
+# batch size: lowering it would change two things at once. If it does not fit
+# on the GPU, use a larger GPU rather than --batch, or add a batch-matched
+# 640 px control run so the effect of resolution can still be isolated.
+part: "III"
+group: resolution
+title: "Resolution: YOLO26s at 1280 px"
+model: yolo26s.pt
+compare_to: p1_baseline
+changed: "imgsz 640 -> 1280"
+hypothesis: >
+  Same reasoning as 960 px, with about 4x the pixels per object. The gain over
+  960 px shows whether resolution is still the limiting factor or returns are
+  diminishing.
+overrides:
+  imgsz: 1280

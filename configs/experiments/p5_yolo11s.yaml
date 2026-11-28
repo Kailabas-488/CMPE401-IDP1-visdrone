@@ -1,0 +1,12 @@
+# Part V: the previous YOLO generation, trained with settings identical to the baseline.
+part: "V"
+group: versions
+title: "Version comparison: YOLO11s at 640 px"
+model: yolo11s.pt
+compare_to: p1_baseline
+changed: "model family YOLO26s -> YOLO11s"
+hypothesis: >
+  YOLO26 drops DFL and NMS and adds small-target-aware label assignment (STAL).
+  On a small-object dataset it should match or beat YOLO11 at similar size, and
+  its NMS-free head should cut post-processing time.
+overrides: {}

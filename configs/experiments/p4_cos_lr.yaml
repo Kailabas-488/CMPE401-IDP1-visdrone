@@ -1,0 +1,13 @@
+# Part IV candidate: cosine learning-rate decay instead of linear decay.
+part: "IV"
+group: improvement
+title: "Improvement: cosine learning-rate schedule"
+model: yolo26s.pt
+compare_to: p1_baseline
+changed: "LR schedule linear -> cosine"
+hypothesis: >
+  Cosine decay holds the learning rate high for longer and then drops it
+  smoothly, which usually helps late-stage convergence. Useful if the baseline
+  curves are still improving when the linear schedule runs out.
+overrides:
+  cos_lr: true

@@ -1,0 +1,13 @@
+# Part III, input resolution: 960 px, everything else as the baseline.
+part: "III"
+group: resolution
+title: "Resolution: YOLO26s at 960 px"
+model: yolo26s.pt
+compare_to: p1_baseline
+changed: "imgsz 640 -> 960"
+hypothesis: >
+  Most VisDrone images are 1360 px wide or more, so 640 px shrinks objects to
+  less than half their original size. At 960 px an object covers about 2.25x as
+  many pixels, so recall and small-object AP should rise.
+overrides:
+  imgsz: 960

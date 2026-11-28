@@ -1,0 +1,13 @@
+# Part IV candidate: multi-scale training as scale augmentation.
+part: "IV"
+group: improvement
+title: "Improvement: multi-scale training"
+model: yolo26s.pt
+compare_to: p1_baseline
+changed: "multi_scale 0.0 -> 0.25 (training size varies 480-800 px per batch)"
+hypothesis: >
+  Drone altitude varies, so the same class appears at very different sizes.
+  Varying the training resolution is a regulariser that should make the model
+  more robust to scale and reduce overfitting to one object size.
+overrides:
+  multi_scale: 0.25

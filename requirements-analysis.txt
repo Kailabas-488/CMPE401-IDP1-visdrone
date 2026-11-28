@@ -1,0 +1,5 @@
+# Enough to run src/plot_curves.py, src/compare.py and src/budget.py on a laptop.
+# No PyTorch needed.
+pandas>=2.0
+matplotlib>=3.8
+pyyaml>=6.0

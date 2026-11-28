@@ -1,0 +1,11 @@
+# Part V (optional third model): YOLOv8s with identical settings.
+part: "V"
+group: versions
+title: "Version comparison: YOLOv8s at 640 px"
+model: yolov8s.pt
+compare_to: p1_baseline
+changed: "model family YOLO26s -> YOLOv8s"
+hypothesis: >
+  A second reference point, two generations back, to show the trend across
+  YOLOv8, YOLO11 and YOLO26 under one training recipe.
+overrides: {}

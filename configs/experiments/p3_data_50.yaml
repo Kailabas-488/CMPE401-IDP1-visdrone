@@ -1,0 +1,20 @@
+# Part III, dataset size: a random half of the training images.
+# Epochs are doubled so the run takes the same number of optimizer steps as the
+# baseline. That way the only thing that changes is how many distinct images the
+# model sees, not how long it trains.
+part: "III"
+group: data_size
+title: "Data size: 50% of training images, matched steps"
+model: yolo26s.pt
+compare_to: p1_baseline
+data_fraction: 0.5
+changed: "training images 6,471 -> 3,236 (random, seed 0); epochs, warm-up and mosaic-off window doubled to keep optimizer steps equal"
+hypothesis: >
+  With fewer distinct images and the same number of updates, the model sees each
+  image twice as often. Training loss should fall at least as low as the
+  baseline while validation loss ends higher: a wider generalisation gap.
+overrides:
+  epochs: 200
+  patience: 200
+  close_mosaic: 20
+  warmup_epochs: 6.0

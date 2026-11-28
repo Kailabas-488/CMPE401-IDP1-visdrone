@@ -1,0 +1,12 @@
+# Part III, model capacity: larger model, everything else as the baseline.
+part: "III"
+group: capacity
+title: "Capacity: YOLO26m at 640 px"
+model: yolo26m.pt
+compare_to: p1_baseline
+changed: "model size s -> m (9.5M -> 20.4M parameters)"
+hypothesis: >
+  Twice the parameters raises capacity. If the baseline underfits, training loss
+  and validation loss should both end lower. If the gain in training loss is not
+  matched on validation, the extra capacity is being spent on memorising.
+overrides: {}

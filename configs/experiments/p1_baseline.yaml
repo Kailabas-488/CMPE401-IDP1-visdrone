@@ -1,0 +1,8 @@
+# Part I: the baseline. Every other run is compared against this one.
+part: "I"
+group: baseline
+title: "Baseline: YOLO26s at 640 px"
+model: yolo26s.pt
+changed: "nothing (reference run)"
+hypothesis: ""
+overrides: {}
