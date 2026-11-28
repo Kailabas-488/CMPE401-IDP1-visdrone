@@ -3,9 +3,11 @@
     python src/dataset_stats.py
 
 First it checks every YOLO label line: a class id from 0 to 9, a centre inside
-the image, and a positive width and height. Problems are listed and the script
-exits with an error, so a broken conversion is caught before any GPU time is
-spent. Then it writes results/tables/dataset_stats.md. The numbers back up the two properties
+the image, and a width and height that are not negative and fit the image.
+Problems are listed and the script exits with an error, so a broken conversion
+is caught before any GPU time is spent. A box with zero width or height is only
+a warning: VisDrone's own train annotations contain one, Ultralytics drops such
+boxes during augmentation, and they are left out of the statistics. Then it writes results/tables/dataset_stats.md. The numbers back up the two properties
 of VisDrone that drive this project's design: most objects are small, and the
 classes are heavily imbalanced.
 
@@ -37,15 +39,20 @@ def check_line(parts: list[str], n_classes: int) -> str | None:
         return f"class id {parts[0]} outside 0-{n_classes - 1}"
     if not (0 <= cx <= 1 and 0 <= cy <= 1):
         return "box centre outside the image"
-    if w <= 0 or h <= 0 or w > 1 or h > 1:
-        return "zero, negative or oversized width/height"
+    if w < 0 or h < 0 or w > 1 or h > 1:
+        return "negative or oversized width/height"
     return None
+
+
+def is_zero_size(parts: list[str]) -> bool:
+    """True for a valid label line whose box has no area."""
+    return float(parts[3]) == 0 or float(parts[4]) == 0
 
 
 def split_stats(images, n_classes: int) -> dict:
     per_class = [0] * n_classes
     sizes = {"small": 0, "medium": 0, "large": 0}
-    counts, problems = [], []
+    counts, problems, zero_size = [], [], []
     missing = 0
     for image in images:
         labels = label_path(image)
@@ -65,6 +72,10 @@ def split_stats(images, n_classes: int) -> dict:
             if reason:
                 problems.append(f"{labels.name}:{n}: {reason}")
                 continue
+            if is_zero_size(parts):
+                zero_size.append(f"{labels.name}:{n}")
+                counts[-1] -= 1
+                continue
             cls, w, h = int(float(parts[0])), float(parts[3]) * width, float(parts[4]) * height
             per_class[cls] += 1
             area = w * h
@@ -72,6 +83,7 @@ def split_stats(images, n_classes: int) -> dict:
     total = sum(per_class)
     return {
         "problems": problems,
+        "zero_size": zero_size,
         "missing_label_files": missing,
         "images": len(images),
         "instances": total,
@@ -103,10 +115,13 @@ def main() -> None:
               f"{len(bad)} invalid lines, {st['missing_label_files']} images without a label file")
         for problem in bad[:10]:
             print(f"      {problem}")
+        for where in st["zero_size"][:10]:
+            print(f"      warning: zero-size box ignored: {where}")
         failed |= bool(bad)
     if failed:
         raise SystemExit("Invalid label lines found. Fix the conversion before training.")
-    print("  All labels valid.\n")
+    ignored = sum(len(st["zero_size"]) for st in stats.values())
+    print(f"  All labels valid ({ignored} zero-size boxes ignored).\n" if ignored else "  All labels valid.\n")
 
     def row(label, fn) -> str:
         return f"| {label} | " + " | ".join(fn(stats[s]) for s in cols) + " |"

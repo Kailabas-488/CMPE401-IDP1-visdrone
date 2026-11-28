@@ -64,17 +64,52 @@ class EpochTimer:
             writer.writerow([trainer.epoch + 1, round(seconds, 1), self.gpu, self.session])
 
 
+class BatchGuard:
+    """Stops a run whose batch size is not the one it was asked to use.
+
+    When the GPU runs out of memory in the first epoch, Ultralytics halves the
+    batch and carries on with only a warning. Every run here must use the same
+    batch, so a changed batch stops training instead of producing a run that
+    differs from the baseline in two ways.
+    """
+
+    def __init__(self, expected: int):
+        self.expected = expected
+
+    def on_train_epoch_start(self, trainer) -> None:
+        # Compared at each epoch start: the first epoch is restarted after the batch is halved.
+        if self.expected > 0 and trainer.batch_size != self.expected:
+            raise SystemExit(
+                f"STOPPED: the batch size is {trainer.batch_size} instead of {self.expected}, most likely because "
+                "the GPU ran out of memory.\nUse a GPU with more memory. Changing the batch for one run would "
+                "break the comparison with the others."
+            )
+
+
 def epochs_done(rdir: Path) -> int:
-    """Number of epochs recorded in results.csv."""
+    """Number of different epochs recorded in results.csv.
+
+    Ultralytics writes an epoch's row before its checkpoint. If a session dies
+    between the two, the resumed run repeats that epoch and its row appears twice,
+    so rows are counted by epoch number rather than by line.
+    """
     results = rdir / "results.csv"
     if not results.is_file():
         return 0
+    epochs = set()
     with open(results, encoding="utf-8") as f:
-        return max(0, sum(1 for line in f if line.strip()) - 1)
+        for line in f:
+            first = line.split(",", 1)[0].strip()
+            if first.isdigit():  # skips the header and a row cut off before its epoch number
+                epochs.add(int(first))
+    return len(epochs)
 
 
 def is_complete(rdir: Path, epochs: int) -> bool:
-    """True when the run has trained every epoch its config asks for.
+    """True when the run trained to its end and train_one() recorded it as completed.
+
+    The row of the last epoch is not enough: it is written before that epoch's
+    checkpoint. A run that stopped in between is resumed and finishes properly.
 
     If the run finished earlier with fewer epochs (the config was edited
     afterwards), it is reported and skipped: resuming cannot extend a finished
@@ -82,7 +117,7 @@ def is_complete(rdir: Path, epochs: int) -> bool:
     """
     done = epochs_done(rdir)
     finished = (rdir / "weights" / "best.pt").is_file() and (
-        read_json(rdir / "run_meta.json", {}).get("status") == "completed" or done >= epochs
+        read_json(rdir / "run_meta.json", {}).get("status") == "completed"
     )
     if finished and done < epochs:
         print(
@@ -102,8 +137,18 @@ def build_model(exp: Experiment):
     return model
 
 
+def training_finished(ckpt: dict) -> bool:
+    """True when a last.pt checkpoint has no epochs left to train.
+
+    Ultralytics numbers epochs from 0 and sets the number to -1 when it finalises
+    a checkpoint at the end of training.
+    """
+    return ckpt["epoch"] < 0 or ckpt["epoch"] + 1 >= ckpt["train_args"]["epochs"]
+
+
 def train_one(exp_name: str, args: argparse.Namespace) -> None:
     from ultralytics import YOLO
+    from ultralytics.utils.torch_utils import strip_optimizer
 
     exp = load_experiment(exp_name)
     run_name = exp.name + (SMOKE_SUFFIX if args.smoke else "")
@@ -136,7 +181,10 @@ def train_one(exp_name: str, args: argparse.Namespace) -> None:
 
         meta = read_json(rdir / "run_meta.json", {})
         meta.update(run_name=run_name, experiment=exp.to_dict(), dataset=data_summary, status="running")
-        meta.setdefault("hardware_overrides", {}).update(hardware)
+        overrides = meta.setdefault("hardware_overrides", {})
+        if not resuming:
+            overrides.clear()  # a first attempt that saved no checkpoint leaves nothing to match
+        overrides.update(hardware)
         sessions = meta.setdefault("sessions", [])
         sessions.append(
             {"started": now_iso(), "resumed_at_epoch": epochs_done(rdir) if resuming else 0, "git_commit": git_commit(), **env}
@@ -145,17 +193,21 @@ def train_one(exp_name: str, args: argparse.Namespace) -> None:
 
         model = YOLO(str(last)) if resuming else build_model(exp)
         timer = EpochTimer(env["gpu"], session=len(sessions))
+        guard = BatchGuard(overrides.get("batch", exp.train["batch"]))
+        model.add_callback("on_train_epoch_start", guard.on_train_epoch_start)
         model.add_callback("on_train_epoch_start", timer.on_train_epoch_start)
         model.add_callback("on_fit_epoch_end", timer.on_fit_epoch_end)
 
         if resuming:
             print(f"Resuming from epoch {epochs_done(rdir)} of {train_args['epochs']}.")
-            try:
-                model.train(resume=True, data=data_yaml, **hardware)
-            except AssertionError as err:  # checkpoint was already at its final epoch
-                if "nothing to resume" not in str(err):
-                    raise
+            # Asked to resume a finalised checkpoint, Ultralytics starts a new run with default
+            # settings instead of failing, so that case is never passed on to it.
+            if training_finished(model.ckpt):
                 print("Checkpoint is already at the final epoch.")
+                for name in ("last.pt", "best.pt"):  # the interrupted session may not have got this far
+                    strip_optimizer(rdir / "weights" / name)
+            else:
+                model.train(resume=True, data=data_yaml, **hardware)
         else:
             model.train(data=data_yaml, project=str(rdir.parent), name=run_name, exist_ok=True, **train_args)
 
