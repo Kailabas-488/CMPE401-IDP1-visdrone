@@ -12,14 +12,13 @@
 
 **Analysis.** TODO: accuracy gained per extra GFLOP; which object sizes gain most.
 
-## Experiment 2: input resolution (640 / 960 / 1280)
+## Experiment 2: input resolution (640 / 960)
 
 **Settings.** TODO
 
 **Results.** Paste `results/tables/resolution_val.md`.
 
-**Analysis.** TODO: does AP small rise faster than AP large? Where do the
-returns flatten? What does it cost in training time and latency?
+**Analysis.** TODO: does AP small rise faster than AP large? What does it cost in training time and latency?
 
 ## Experiment 3: training-set size (25% / 50% / 100%)
 

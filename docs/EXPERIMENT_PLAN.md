@@ -14,9 +14,12 @@ them when time or compute is short.
    metric code for every run: see [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md).
 4. **Decide on val, report on test-dev.** Design choices use the validation
    split only. test-dev is reported and never tuned against.
-5. **Same batch size everywhere.** Every run, 1280 px included, uses the batch
-   in `configs/base.yaml`. A run that had to use a smaller batch would change
-   two things at once, so it would need its own batch-matched control run.
+5. **Same batch size and cache setting everywhere.** Every run uses batch 8 with
+   image caching off, as set in `configs/base.yaml`. Batch 8 is the size at which
+   the 960 px and YOLO26m runs are expected to fit a Colab T4, so every run can
+   be compared with the same baseline. `train.py` stops a run in which either
+   setting changes.
+6. **Same GPU type.** All runs are trained on a Colab T4, so training times compare.
 
 ## Runs
 
@@ -30,7 +33,7 @@ the baseline has been timed.
 | `p3_size_n` | III | Model s → n | Is the baseline limited by capacity? | 0.6 |
 | `p3_size_m` | III | Model s → m | Does more capacity help, or overfit? | 2.3 |
 | `p3_res_960` | III | Image size 640 → 960 | How much do small objects gain from pixels? | 2.3 |
-| `p3_res_1280` | III | Image size 640 → 1280 | Are the returns from resolution diminishing? | 4.0 |
+| `p3_res_1280` | III | Image size 640 → 1280 (optional, not in the T4 plan) | Are the returns from resolution diminishing? | 4.0 |
 | `p3_data_50` | III | 50% of training images, same optimizer steps | How does the generalisation gap move with data? | 1.0 |
 | `p3_data_25` | III | 25% of training images, same optimizer steps | Third point on the data-size curve | 1.0 |
 | `p4_p2_head` | IV | Add a stride-4 detection head | Is the stride-8 head the small-object bottleneck? | 1.5 |
@@ -83,7 +86,7 @@ the brief requires: Baseline → Experimental settings → Controlled modificati
 | 2. Required | `p3_size_n`, `p3_res_960` | One controlled round for Part III, and the capacity evidence for Part II. |
 | 3. Required | One `p4_*` run | Part IV needs at least one cycle. |
 | 4. Strong | `p5_yolo11s`, `p3_data_50`, `p3_data_25` | Part V, and the dataset-size evidence for Part II. |
-| 5. Strong | `p3_size_m`, `p3_res_1280`, a second `p4_*` | Completes each sweep to three points. |
+| 5. Strong | `p3_size_m`, a second `p4_*` | Completes the capacity sweep to three points. |
 | 6. Stand-out | `p6_final`, test-challenge predictions, `p5_yolov8s` | Competition entry and a third generation. |
 
 Priorities 1 to 4 cost about 7 baseline-equivalents. The full plan with two

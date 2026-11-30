@@ -11,10 +11,11 @@ dataset: VisDrone.yaml
 train:
   epochs: 100
   patience: 100          # same as epochs, so early stopping never fires and every run trains the same length
-  # Same batch for EVERY run, including 1280 px. Changing it between runs would
-  # confound the comparison. Gradients are accumulated to an effective batch of
-  # 64 (Ultralytics nbs), so 32 vs 16 changes speed, not the optimisation recipe.
-  batch: 32
+  # Same batch for EVERY run. Changing it between runs would confound the
+  # comparison. 8 is chosen so that the 960 px and YOLO26m runs also fit the
+  # 15 GB of a Colab T4. Gradients are accumulated to an effective batch of 64
+  # (Ultralytics nbs); BatchNorm statistics still come from 8 images at a time.
+  batch: 8
   imgsz: 640
   seed: 0
   deterministic: true
@@ -42,11 +43,12 @@ train:
 
   amp: true
   workers: 8
-  # Decoded, resized images are kept in RAM, which removes JPEG decoding from
-  # every epoch after the first. Ultralytics switches it off by itself if the
-  # machine lacks the memory. Speed only, though Ultralytics notes it can make
-  # runs slightly less repeatable (see docs/EVALUATION_PROTOCOL.md).
-  cache: ram
+  # Image caching is off in every run. "ram" is not only about speed: it changes
+  # which images mosaic combines, and Ultralytics silently drops it when a machine
+  # (or a larger training set) needs more memory than is free. Runs could then
+  # differ in augmentation without any setting changing, so it stays off.
+  # See docs/EVALUATION_PROTOCOL.md.
+  cache: false
   plots: true
   val: true
 
@@ -55,4 +57,4 @@ eval:
   # hold far more objects than the Ultralytics default of 300.
   max_det: 500
   conf: 0.001
-  batch: 32
+  batch: 16              # same as the validation after each epoch (2 x train batch)

@@ -64,23 +64,33 @@ class EpochTimer:
             writer.writerow([trainer.epoch + 1, round(seconds, 1), self.gpu, self.session])
 
 
-class BatchGuard:
-    """Stops a run whose batch size is not the one it was asked to use.
+class RunGuard:
+    """Stops a run whose batch size or image cache is not the one it was asked to use.
 
-    When the GPU runs out of memory in the first epoch, Ultralytics halves the
-    batch and carries on with only a warning. Every run here must use the same
-    batch, so a changed batch stops training instead of producing a run that
-    differs from the baseline in two ways.
+    Ultralytics changes both by itself with only a warning: it halves the batch
+    when the GPU runs out of memory in the first epoch, and it drops the RAM cache
+    when memory is short, which changes how mosaic picks images. Either would make
+    a run differ from the baseline in two ways, so training stops instead.
     """
 
-    def __init__(self, expected: int):
-        self.expected = expected
+    def __init__(self, batch: int, cache):
+        self.batch, self.cache = batch, self.normalise(cache)
+
+    @staticmethod
+    def normalise(cache) -> str | None:
+        return "ram" if cache is True else str(cache).lower() if cache else None
 
     def on_train_epoch_start(self, trainer) -> None:
-        # Compared at each epoch start: the first epoch is restarted after the batch is halved.
-        if self.expected > 0 and trainer.batch_size != self.expected:
+        actual_cache = trainer.train_loader.dataset.cache
+        if actual_cache != self.cache:
             raise SystemExit(
-                f"STOPPED: the batch size is {trainer.batch_size} instead of {self.expected}, most likely because "
+                f"STOPPED: the image cache is {actual_cache or 'off'} instead of {self.cache or 'off'}. "
+                "Every run must use the same cache setting (see cache in configs/base.yaml)."
+            )
+        # Compared at each epoch start: the first epoch is restarted after the batch is halved.
+        if self.batch > 0 and trainer.batch_size != self.batch:
+            raise SystemExit(
+                f"STOPPED: the batch size is {trainer.batch_size} instead of {self.batch}, most likely because "
                 "the GPU ran out of memory.\nUse a GPU with more memory. Changing the batch for one run would "
                 "break the comparison with the others."
             )
@@ -193,7 +203,7 @@ def train_one(exp_name: str, args: argparse.Namespace) -> None:
 
         model = YOLO(str(last)) if resuming else build_model(exp)
         timer = EpochTimer(env["gpu"], session=len(sessions))
-        guard = BatchGuard(overrides.get("batch", exp.train["batch"]))
+        guard = RunGuard(overrides.get("batch", exp.train["batch"]), overrides.get("cache", exp.train["cache"]))
         model.add_callback("on_train_epoch_start", guard.on_train_epoch_start)
         model.add_callback("on_train_epoch_start", timer.on_train_epoch_start)
         model.add_callback("on_fit_epoch_end", timer.on_fit_epoch_end)

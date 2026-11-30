@@ -27,20 +27,27 @@ flowchart LR
 ## Every training session
 
 1. Open `notebooks/colab_runner.ipynb`.
-2. **Select Kernel → Colab → New Colab Server** and choose the GPU (see below).
-3. In the Explorer, right-click the `visdrone-yolo26` folder → **Upload to Colab**.
-   A new server starts empty, so do this each session and again after you
-   change any code or config.
-4. Run cell 1 (mount Drive) and cell 2 (find the code, install libraries).
-5. Run the smoke test and the label check once, then the training cell you need.
+2. **Select Kernel → Colab → New Colab Server** → GPU → **T4** → runtime **2026.07**.
+   Use the same GPU and runtime for every run.
+3. Run cell 1 (mount Drive) and cell 2. Cell 2 clones the code from
+   `MyDrive/cmpe401-visdrone/code.bundle`, a git bundle of the committed code.
+   Check that its `Code version` line shows the commit you expect.
+4. The first time, run the smoke test and the memory check (cells 3 and 3c).
+5. Run the training cell you need.
 6. Keep VS Code open and the laptop awake until the run finishes. Background
    execution with the window closed is a Colab Pro+ feature.
 
 ### If the session disconnects
 
-Start a new server, repeat steps 3 and 4, and run the same training cell again.
+Start a new server, repeat step 3, and run the same training cell again.
 `train.py` sees the checkpoint on Drive and continues from the last finished
 epoch. A finished run is skipped, so re-running a queue is always safe.
+
+### If the code changes
+
+Commit, then replace the bundle on Drive, because cell 2 clones committed code:
+`git bundle create code.bundle HEAD main`, and upload the file to
+`MyDrive/cmpe401-visdrone/`. Start a new server so that cell 2 clones it again.
 
 ## Where things are stored
 
@@ -78,10 +85,10 @@ Colab icon in the VS Code status bar shows the current rate.
 
 | GPU | Approx. CU/hour | Use it for |
 |---|---:|---|
-| T4 | 1.2 | Smoke tests. Slow for full runs, and a standard T4 runtime has few CPU cores, which limits data loading. |
-| L4 | 1.7 | Cheapest per run when time allows. 24 GB of memory. |
-| A100 | 5.5 or more | Fallback if G4 is unavailable. |
-| G4 (RTX PRO 6000) | about 8.8 | Fastest; used for this project's runs. 96 GB holds batch 32 even at 1280 px. Pro+ only. |
+| T4 | 1.2 | **Used for every run in this project.** 15 GB of memory, 2 CPU cores and 12.7 GB of RAM (standard runtime). |
+| L4 | 1.7 | 24 GB of memory. Not used: it was not available. |
+| A100 | 5.5 or more | Not used: it was not available. |
+| G4 (RTX PRO 6000) | about 8.8 | Not used: it was not available. |
 
 `python src/budget.py --rate <rate> --budget <units>` shows what has been spent
 and projects the cost of the remaining plan from the measured baseline.

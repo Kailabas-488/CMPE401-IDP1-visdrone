@@ -92,6 +92,27 @@ same number of optimizer steps as the baseline, and the only variable is how
 many distinct images the model sees. Subsets are nested: the 25% subset is
 contained in the 50% subset.
 
+### Image caching is off in every run
+
+Ultralytics can keep decoded images in RAM (`cache: ram`). This is not only a
+speed setting. With the cache on, mosaic draws its three extra images from the
+whole training set. With it off, mosaic draws them from the images each loader
+worker read most recently (the last 8 x batch size = 64 images here). Ultralytics
+also drops the cache by itself when memory is short, so on one machine a 25% run
+could be cached while the full run is not. Every run here therefore uses
+`cache: false`, and `train.py` stops a run whose cache setting differs.
+
+The small mosaic pool makes augmentation a little less varied than with caching
+on. It is the same for every run, so it does not affect comparisons, but it may
+cost some absolute accuracy.
+
+### Batch size is 8
+
+BatchNorm statistics come from 8 images at a time, and gradients are accumulated
+over 8 batches, so the weights are updated with the gradient of 64 images. The
+batch was chosen so that every planned run, including 960 px and YOLO26m, fits
+the same GPU (Colab T4, 15 GB) and can share one baseline.
+
 ## Reproducibility record
 
 Each run folder holds:
@@ -102,8 +123,7 @@ Each run folder holds:
 - `timing.csv`: seconds per epoch, with the GPU and session number.
 - `eval_<split>/metrics.json`: metrics with the evaluation settings used.
 
-Seeds are fixed (`seed: 0`, `deterministic: true`). Images are cached in RAM
-for speed, which Ultralytics notes can make runs slightly less repeatable. GPU
-training is not bit-for-bit repeatable across hardware either, so expect differences of a few tenths
+Seeds are fixed (`seed: 0`, `deterministic: true`). GPU training is still not
+bit-for-bit repeatable, so expect differences of a few tenths
 of a point of mAP between repeats. Differences of that size between two
 experiments should not be read as an effect.

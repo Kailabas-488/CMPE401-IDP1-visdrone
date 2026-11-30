@@ -1,8 +1,7 @@
 # Part III, input resolution: 1280 px, everything else as the baseline.
-# Needs about 4x the GPU memory and time of the baseline. Keep the baseline's
-# batch size: lowering it would change two things at once. If it does not fit
-# on the GPU, use a larger GPU rather than --batch, or add a batch-matched
-# 640 px control run so the effect of resolution can still be isolated.
+# OPTIONAL: not in the T4 plan. It needs about 4x the GPU memory and time of the
+# baseline (over a day on a T4, and it may not fit). Keep the baseline's batch
+# size: lowering it would change two things at once.
 part: "III"
 group: resolution
 title: "Resolution: YOLO26s at 1280 px"

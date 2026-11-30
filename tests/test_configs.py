@@ -43,6 +43,15 @@ def test_one_change_per_run():
         assert len(changed) <= 1, f"{name} changes {sorted(changed)}"
 
 
+def test_same_batch_and_cache_everywhere():
+    """Both would silently confound a comparison, so no experiment may override them."""
+    base = load_experiment("p1_baseline").train
+    assert base["cache"] is False
+    for name in REAL:
+        train = load_experiment(name).train
+        assert (train["batch"], train["cache"]) == (base["batch"], base["cache"]), name
+
+
 def test_data_size_runs_match_optimizer_steps():
     base = load_experiment("p1_baseline").train
     for name in REAL:
