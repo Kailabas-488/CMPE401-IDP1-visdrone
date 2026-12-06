@@ -217,7 +217,7 @@ def main() -> None:
         )
         print(f"saved results/tables/{out.name}")
 
-    bar_chart(df[df["Run"].isin(names)], out_name, args.split)
+    bar_chart(df, out_name, args.split)  # same rows as the table, including --variants
 
 
 if __name__ == "__main__":

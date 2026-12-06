@@ -274,6 +274,12 @@ shrinks to under 10 pixels, about one cell of the stride-8 feature map. At
 AP small +6.7 (+47% relative) and AP medium +7.9. The costs are 1.7× the
 training time and 1.1× the batch-1 latency (20.0 → 21.9 ms).
 
+Higher resolution also brings overfitting forward. The 960 px run's validation
+loss is lowest at epoch 46 (baseline: epoch 76) and ends 0.07 higher, and its
+val mAP50-95 falls from 30.2 at epoch 43 to 28.7 at epoch 100. The evaluated
+`best.pt` is the epoch-43 checkpoint, so the reported numbers come from before
+this drift. Fewer epochs or stronger regularisation at 960 px might gain more.
+
 **Dataset size (25 / 50 / 100%).** −2.4 per halving, with clear overfitting at
 the smaller sizes (Part II). Collecting more labelled images would be the next
 most valuable improvement.
@@ -391,7 +397,7 @@ the same Colab session at batch size 1.
 | Inference + post-processing, batch 1 | 16.9 + 2.2 ms | 18.1 + 0.3 ms | 14.6 + 2.1 ms |
 | Total latency, batch 1 (FPS) | 20.0 ms (50.0) | 19.3 ms (51.9) | 17.6 ms (56.9) |
 
-![Validation metrics, YOLO26s vs YOLO11s](results/figures/compare_versions_val_bars.png)
+![Validation metrics: YOLO26s, YOLO26s NMS-free and YOLO11s](results/figures/compare_versions_val_bars.png)
 
 | YOLO26s confusion matrix (val, normalised) | YOLO11s confusion matrix (val, normalised) |
 |---|---|
