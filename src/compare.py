@@ -74,7 +74,9 @@ def collect(name: str, split: str, source: str | None, tag: str | None = None) -
     fast = metrics.get("speed_batch1") or {}
     return {
         "Run": name + (f" [{tag}]" if tag else ""),
-        "What changed": meta.get("changed", "") if not tag else metrics.get("postprocess", tag),
+        "What changed": meta.get("changed", "") if not tag else (
+            f"tiled inference, {metrics['tile']} px tiles" if metrics.get("tile") else metrics.get("postprocess", tag)
+        ),
         "Size (px)": metrics["imgsz"],
         "P": pct(u["precision"]),
         "R": pct(u["recall"]),

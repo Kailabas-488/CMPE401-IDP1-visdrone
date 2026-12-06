@@ -1,0 +1,81 @@
+{
+  "run_name": "p3_size_n",
+  "experiment": {
+    "name": "p3_size_n",
+    "part": "III",
+    "group": "capacity",
+    "title": "Capacity: YOLO26n at 640 px",
+    "model": "yolo26n.pt",
+    "dataset": "VisDrone.yaml",
+    "train": {
+      "epochs": 100,
+      "patience": 100,
+      "batch": 8,
+      "imgsz": 640,
+      "seed": 0,
+      "deterministic": true,
+      "optimizer": "MuSGD",
+      "lr0": 0.01,
+      "lrf": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 3.0,
+      "warmup_bias_lr": 0.0,
+      "cos_lr": false,
+      "close_mosaic": 10,
+      "max_det": 500,
+      "amp": true,
+      "workers": 8,
+      "cache": false,
+      "plots": true,
+      "val": true
+    },
+    "eval": {
+      "max_det": 500,
+      "conf": 0.001,
+      "batch": 16
+    },
+    "weights": null,
+    "data_fraction": 1.0,
+    "compare_to": "p1_baseline",
+    "changed": "model size s -> n (9.5M -> 2.4M parameters)",
+    "hypothesis": "A quarter of the parameters lowers capacity. If the baseline is limited by capacity (underfitting), both training and validation loss should end higher and mAP should drop, most of all on small classes.",
+    "overrides": {}
+  },
+  "dataset": {
+    "dataset": "VisDrone.yaml",
+    "root": "/content/CMPE401-IDP1-visdrone/datasets/VisDrone",
+    "train_images_full": 6471,
+    "train_images_used": 6471,
+    "data_fraction": 1.0,
+    "subset_seed": null
+  },
+  "status": "completed",
+  "hardware_overrides": {},
+  "sessions": [
+    {
+      "started": "2026-12-01T10:22:01+00:00",
+      "resumed_at_epoch": 0,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    },
+    {
+      "started": "2026-12-02T00:34:24+00:00",
+      "resumed_at_epoch": 86,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    }
+  ],
+  "finished": "2026-12-02T01:20:12+00:00",
+  "epochs_trained": 100
+}

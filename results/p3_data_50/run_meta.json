@@ -1,0 +1,87 @@
+{
+  "run_name": "p3_data_50",
+  "experiment": {
+    "name": "p3_data_50",
+    "part": "III",
+    "group": "data_size",
+    "title": "Data size: 50% of training images, matched steps",
+    "model": "yolo26s.pt",
+    "dataset": "VisDrone.yaml",
+    "train": {
+      "epochs": 200,
+      "patience": 200,
+      "batch": 8,
+      "imgsz": 640,
+      "seed": 0,
+      "deterministic": true,
+      "optimizer": "MuSGD",
+      "lr0": 0.01,
+      "lrf": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 6.0,
+      "warmup_bias_lr": 0.0,
+      "cos_lr": false,
+      "close_mosaic": 20,
+      "max_det": 500,
+      "amp": true,
+      "workers": 8,
+      "cache": false,
+      "plots": true,
+      "val": true
+    },
+    "eval": {
+      "max_det": 500,
+      "conf": 0.001,
+      "batch": 16
+    },
+    "weights": null,
+    "data_fraction": 0.5,
+    "compare_to": "p1_baseline",
+    "changed": "training images 6,471 -> 3,236 (random, seed 0); epochs, warm-up and mosaic-off window doubled to keep optimizer steps equal",
+    "hypothesis": "With fewer distinct images and the same number of updates, the model sees each image twice as often. Training loss should fall at least as low as the baseline while validation loss ends higher: a wider generalisation gap.",
+    "overrides": {
+      "epochs": 200,
+      "patience": 200,
+      "close_mosaic": 20,
+      "warmup_epochs": 6.0
+    }
+  },
+  "dataset": {
+    "dataset": "VisDrone.yaml",
+    "root": "/content/CMPE401-IDP1-visdrone/datasets/VisDrone",
+    "train_images_full": 6471,
+    "train_images_used": 3236,
+    "data_fraction": 0.5,
+    "subset_seed": 0,
+    "subset_list": "/content/CMPE401-IDP1-visdrone/datasets/VisDrone/subsets/train50pct_seed0.txt"
+  },
+  "status": "completed",
+  "hardware_overrides": {},
+  "sessions": [
+    {
+      "started": "2026-12-02T01:21:58+00:00",
+      "resumed_at_epoch": 0,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    },
+    {
+      "started": "2026-12-02T01:46:50+00:00",
+      "resumed_at_epoch": 0,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    }
+  ],
+  "finished": "2026-12-02T07:41:37+00:00",
+  "epochs_trained": 200
+}

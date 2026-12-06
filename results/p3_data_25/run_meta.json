@@ -1,0 +1,87 @@
+{
+  "run_name": "p3_data_25",
+  "experiment": {
+    "name": "p3_data_25",
+    "part": "III",
+    "group": "data_size",
+    "title": "Data size: 25% of training images, matched steps",
+    "model": "yolo26s.pt",
+    "dataset": "VisDrone.yaml",
+    "train": {
+      "epochs": 400,
+      "patience": 400,
+      "batch": 8,
+      "imgsz": 640,
+      "seed": 0,
+      "deterministic": true,
+      "optimizer": "MuSGD",
+      "lr0": 0.01,
+      "lrf": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 12.0,
+      "warmup_bias_lr": 0.0,
+      "cos_lr": false,
+      "close_mosaic": 40,
+      "max_det": 500,
+      "amp": true,
+      "workers": 8,
+      "cache": false,
+      "plots": true,
+      "val": true
+    },
+    "eval": {
+      "max_det": 500,
+      "conf": 0.001,
+      "batch": 16
+    },
+    "weights": null,
+    "data_fraction": 0.25,
+    "compare_to": "p1_baseline",
+    "changed": "training images 6,471 -> 1,618 (random, seed 0); epochs, warm-up and mosaic-off window x4 to keep optimizer steps equal",
+    "hypothesis": "A third point on the data-size curve. If mAP keeps climbing from 25% to 50% to 100% without flattening, the full dataset is still too small for this model and more data (or stronger augmentation) would help.",
+    "overrides": {
+      "epochs": 400,
+      "patience": 400,
+      "close_mosaic": 40,
+      "warmup_epochs": 12.0
+    }
+  },
+  "dataset": {
+    "dataset": "VisDrone.yaml",
+    "root": "/content/CMPE401-IDP1-visdrone/datasets/VisDrone",
+    "train_images_full": 6471,
+    "train_images_used": 1618,
+    "data_fraction": 0.25,
+    "subset_seed": 0,
+    "subset_list": "/content/CMPE401-IDP1-visdrone/datasets/VisDrone/subsets/train25pct_seed0.txt"
+  },
+  "status": "completed",
+  "hardware_overrides": {},
+  "sessions": [
+    {
+      "started": "2026-12-02T07:43:17+00:00",
+      "resumed_at_epoch": 0,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    },
+    {
+      "started": "2026-12-02T08:23:30+00:00",
+      "resumed_at_epoch": 17,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    }
+  ],
+  "finished": "2026-12-02T14:53:58+00:00",
+  "epochs_trained": 400
+}

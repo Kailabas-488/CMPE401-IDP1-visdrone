@@ -1,0 +1,70 @@
+{
+  "run_name": "p1_baseline",
+  "experiment": {
+    "name": "p1_baseline",
+    "part": "I",
+    "group": "baseline",
+    "title": "Baseline: YOLO26s at 640 px",
+    "model": "yolo26s.pt",
+    "dataset": "VisDrone.yaml",
+    "train": {
+      "epochs": 100,
+      "patience": 100,
+      "batch": 8,
+      "imgsz": 640,
+      "seed": 0,
+      "deterministic": true,
+      "optimizer": "MuSGD",
+      "lr0": 0.01,
+      "lrf": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 3.0,
+      "warmup_bias_lr": 0.0,
+      "cos_lr": false,
+      "close_mosaic": 10,
+      "max_det": 500,
+      "amp": true,
+      "workers": 8,
+      "cache": false,
+      "plots": true,
+      "val": true
+    },
+    "eval": {
+      "max_det": 500,
+      "conf": 0.001,
+      "batch": 16
+    },
+    "weights": null,
+    "data_fraction": 1.0,
+    "compare_to": null,
+    "changed": "nothing (reference run)",
+    "hypothesis": "",
+    "overrides": {}
+  },
+  "dataset": {
+    "dataset": "VisDrone.yaml",
+    "root": "/content/CMPE401-IDP1-visdrone/datasets/VisDrone",
+    "train_images_full": 6471,
+    "train_images_used": 6471,
+    "data_fraction": 1.0,
+    "subset_seed": null
+  },
+  "status": "completed",
+  "hardware_overrides": {},
+  "sessions": [
+    {
+      "started": "2026-11-30T22:52:54+00:00",
+      "resumed_at_epoch": 0,
+      "git_commit": "dc0e28b",
+      "python": "3.12.13",
+      "torch": "2.11.0+cu128",
+      "ultralytics": "8.4.210",
+      "gpu": "Tesla T4",
+      "cpu_count": 2,
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.35"
+    }
+  ],
+  "finished": "2026-12-01T04:30:53+00:00",
+  "epochs_trained": 100
+}
