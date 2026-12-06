@@ -30,7 +30,7 @@ APPROX_RATES = {"T4": 1.2, "L4": 1.7, "A100": 5.5, "V100": 5.0, "H100": 18.0, "R
 # Rough training-time factor relative to YOLO26s at the same image size.
 MODEL_FACTOR = {
     "yolo26n": 0.6, "yolo26s": 1.0, "yolo26m": 2.3, "yolo26l": 3.0, "yolo26x": 5.5,
-    "yolo26s-p2": 1.5, "yolo26m-p2": 3.2, "yolo11s": 1.0, "yolov8s": 1.0,
+    "yolo11s": 1.0,
 }  # fmt: skip
 REFERENCE = "p1_baseline"
 

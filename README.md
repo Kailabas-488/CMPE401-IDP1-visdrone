@@ -56,8 +56,7 @@ Ultralytics' `VisDrone.yaml` on first use. Object-size and class statistics:
 |---|---|---|
 | YOLO26s | Main model | Newest Ultralytics generation: NMS-free one-to-one head, no DFL, small-target-aware label assignment (STAL), MuSGD optimizer |
 | YOLO26n, YOLO26m | Capacity experiments | Same architecture at a quarter and twice the parameters |
-| YOLO26s-P2 | Improvement candidate | Extra stride-4 detection head for very small objects |
-| YOLO11s, YOLOv8s | Version comparison | Previous generations under the identical training recipe |
+| YOLO11s | Version comparison | Previous generation under the identical training recipe |
 
 All models start from COCO-pretrained weights.
 
@@ -67,9 +66,9 @@ All models start from COCO-pretrained weights.
 flowchart LR
     B[Part I<br/>Baseline<br/>YOLO26s, 640 px] --> A[Part II<br/>Loss and fitting<br/>analysis]
     A --> C[Part III<br/>Controlled experiments<br/>capacity, resolution, data size]
-    C --> I[Part IV<br/>Improvement cycles<br/>one change each]
-    I --> F[Final model<br/>test-dev + test-challenge]
-    B --> V[Part V<br/>YOLO11s, YOLOv8s<br/>same recipe]
+    C --> I[Part IV<br/>Improvement cycle<br/>multi-scale training]
+    C --> F[Final model<br/>YOLO26s at 960 px<br/>test-dev + test-challenge]
+    B --> V[Part V<br/>YOLO11s<br/>same recipe]
 ```
 
 Every run is defined by one file in [configs/experiments/](configs/experiments/)

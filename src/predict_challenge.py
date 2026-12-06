@@ -1,7 +1,7 @@
 """Write predictions for the VisDrone test-challenge set in the official submission format.
 
-    python src/predict_challenge.py --exp p6_final --download
-    python src/predict_challenge.py --exp p6_final --source /path/to/images --tile 640
+    python src/predict_challenge.py --exp p3_res_960 --download
+    python src/predict_challenge.py --exp p3_res_960 --source /path/to/images --tile 640
 
 The test-challenge annotations are not public, so this split cannot be scored
 locally. The script produces one text file per image, zipped, ready to hand to

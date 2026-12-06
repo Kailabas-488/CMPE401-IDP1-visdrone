@@ -108,6 +108,6 @@ and projects the cost of the remaining plan from the measured baseline.
 | Export small result files | `python src/export_results.py` |
 | Loss and metric curves | `python src/plot_curves.py --exp p1_baseline` |
 | Comparison table and chart | `python src/compare.py --group capacity` |
-| Test-challenge predictions | `python src/predict_challenge.py --exp p6_final --download` |
+| Test-challenge predictions | `python src/predict_challenge.py --exp p3_res_960 --download` |
 
 Every script prints its options with `--help`.

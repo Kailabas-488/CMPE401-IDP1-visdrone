@@ -4,7 +4,7 @@ Examples
 --------
     python src/compare.py --group capacity                 # baseline + every run in that group
     python src/compare.py --group versions --split test --variants nmsfree
-    python src/compare.py --runs p1_baseline p4_p2_head --name cycle1
+    python src/compare.py --runs p1_baseline p4_multi_scale --name cycle1
 
 Writes to results/tables/ and results/figures/:
 

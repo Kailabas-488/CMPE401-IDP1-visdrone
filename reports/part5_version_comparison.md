@@ -2,7 +2,7 @@
 
 > All models are trained with identical settings (`configs/base.yaml`).
 > Time them in one session so latency is measured on the same GPU:
-> `python src/evaluate.py --exp p1_baseline p5_yolo11s p5_yolov8s --speed`
+> `python src/evaluate.py --exp p1_baseline p5_yolo11s p3_res_960 --speed`
 > `python src/evaluate.py --exp p1_baseline --nms-free --speed`
 > then `python src/compare.py --group versions --variants nmsfree`.
 
