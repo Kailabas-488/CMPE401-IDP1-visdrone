@@ -19,7 +19,3 @@ __pycache__/
 .venv/
 venv/
 *.zip
-
-# Local assistant context (not part of the portfolio repo).
-CLAUDE.md
-.claude/
