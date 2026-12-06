@@ -64,6 +64,6 @@ inference, test-dev and the test-challenge predictions.
 | Part V: comparison table across versions | `compare.py --group versions --variants nmsfree`, with `--speed` timings |
 | Challenge set | `p3_res_960` → `predict_challenge.py` |
 
-Each cycle is written up in `reports/part4_improvement_cycles.md` in the order
+Each cycle is written up in the README (Part IV) in the order
 the brief requires: Baseline → Experimental settings → Controlled modification
 → Evaluation → Analysis → Conclusion.

@@ -12,7 +12,7 @@ flowchart LR
     D --> E[export_results.py<br/>results_export.zip]
     E --> F[results/ folder<br/>in the repo]
     F --> G[plot_curves.py, compare.py<br/>figures + tables]
-    G --> H[Write the analysis<br/>in reports/]
+    G --> H[Write the analysis<br/>in README.md]
     H --> I[Commit and push<br/>to GitHub]
 ```
 
@@ -76,7 +76,7 @@ Commit, then replace the bundle on Drive, because cell 2 clones committed code:
    figure and table and shows them inline. Commit it with its outputs so the
    figures render on GitHub.
 
-4. Write up what the figures and tables show in `reports/`, then commit.
+4. Write up what the figures and tables show in `README.md`, then commit.
 
 ## Which GPU
 
