@@ -1,13 +1,12 @@
 # Small-Object Detection from Drones: YOLO26 on VisDrone-DET
 
 Design, optimization and comparative evaluation of modern YOLO detectors on
-aerial imagery, where two thirds of the objects are smaller than 32 × 32 pixels.
-CMPE 401 (Deep Learning for Engineers), UBC Okanagan, Instructor-defined Project 1.
+aerial imagery, where most objects are smaller than 32 × 32 pixels.
 
-> **Status:** complete. Eight training runs, each 100 epochs or the equivalent
-> number of optimizer steps, all on one Colab T4 with identical settings. Every
-> number below comes from the files in [results/](results/) and can be
-> regenerated with [notebooks/analysis.ipynb](notebooks/analysis.ipynb).
+> CMPE 401, Instructor-Defined Project 1.
+>
+> Name: Yi-An Su
+
 
 ## Results at a glance
 
@@ -56,7 +55,7 @@ reported and never tuned against. Accuracy values are × 100.
 ## Objective
 
 VisDrone-DET images are taken from drones at varying altitudes. Scenes are
-dense (up to 902 objects in one image), objects are tiny, and the ten classes
+dense, objects are tiny, and the ten classes
 are heavily imbalanced. This project asks:
 
 1. How well does a current detector, **YOLO26**, handle these conditions after
@@ -171,7 +170,7 @@ Tables: [baseline_val.md](results/tables/baseline_val.md),
 
 ## Part II: Loss curves and fitting analysis
 
-**How to read the curves.** Training loss is measured on augmented images
+Training loss is measured on augmented images
 (mosaic, scaling, colour jitter) and validation loss on clean images, so early
 on the training loss sits *above* the validation loss without anything being
 wrong. When mosaic is switched off for the last 10 epochs, the training images
@@ -217,9 +216,9 @@ same number of optimizer steps over 400, 200 and 100 epochs.
 With fewer images, each one is seen more often. The model memorises them:
 training loss ends *lower* than with the full set, while validation loss turns
 upward earlier and climbs further. This is overfitting caused by dataset size.
-The accuracy cost is close to linear in the logarithm of the data (−2.4 and
-−4.8 mAP50-95 per halving), so the full dataset is not saturated and more data
-would still help.
+The accuracy cost is close to linear in the logarithm of the data (about
+−2.4 mAP50-95 per halving: −2.4 at 50%, −4.8 at 25%), so the full dataset is
+not saturated and more data would still help.
 
 ### Effect of model capacity
 
@@ -276,7 +275,8 @@ training time and 1.1× the batch-1 latency (20.0 → 21.9 ms).
 
 Higher resolution also brings overfitting forward. The 960 px run's validation
 loss is lowest at epoch 46 (baseline: epoch 76) and ends 0.07 higher, and its
-val mAP50-95 falls from 30.2 at epoch 43 to 28.7 at epoch 100. The evaluated
+val mAP50-95 falls from 30.1 at epoch 43 (30.2 when `best.pt` is
+re-evaluated) to 28.7 at epoch 100. The evaluated
 `best.pt` is the epoch-43 checkpoint, so the reported numbers come from before
 this drift. Fewer epochs or stronger regularisation at 960 px might gain more.
 
@@ -520,7 +520,7 @@ tests/test_configs.py       checks that every experiment is a controlled change
 - **One run per configuration** (seed 0). Differences below about 0.5–1
   mAP50-95 are not claimed as effects.
 - **Interrupted runs are not bit-identical.** Colab servers ended after about
-  4 hours, so seven of the eight runs were resumed from their last checkpoint
+  4 hours, so six of the eight runs were resumed from their last checkpoint
   (two to four sessions each). Resuming restarts the augmentation random stream; the
   optimizer state and learning-rate schedule continue exactly.
 - **COCO-style AP ignores VisDrone's "ignored regions"**, so absolute numbers are

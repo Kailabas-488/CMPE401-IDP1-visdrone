@@ -21,8 +21,6 @@ flowchart LR
 1. Install the **Google Colab** extension in VS Code and sign in with the Google
    account that holds your compute units.
 2. Open the `visdrone-yolo26` folder in VS Code (File → Open Folder).
-3. Publish the folder to a private GitHub repository: see
-   [GITHUB_SETUP.md](GITHUB_SETUP.md).
 
 ## Every training session
 
